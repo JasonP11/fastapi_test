@@ -2,9 +2,10 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, create_engine
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship, Session
 from passlib.context import CryptContext
+from pydantic import ConfigDict
 from datetime import datetime, timedelta
 import pytz
 import jwt
@@ -72,6 +73,7 @@ class ClassCreate(BaseModel):
     instructor: str
     availableSlots: int = Field(..., alias="availableSlots")
 
+
 class ClassResponse(BaseModel):
     id: int
     name: str
@@ -79,8 +81,7 @@ class ClassResponse(BaseModel):
     instructor: str
     availableSlots: int
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 class BookingCreate(BaseModel):
     class_id: int
@@ -94,6 +95,8 @@ class BookingResponse(BaseModel):
     client_email: str
     class_name: str
     class_time: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 # -------------------- UTILS --------------------
 def get_password_hash(password: str) -> str:
